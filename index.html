@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comunicación científica y su relación en el proceso educativo</title>
+<style>
+  :root {
+    --bg-1: #0f172a;
+    --bg-2: #1e293b;
+    --accent: #38bdf8;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+
+    --c1: #3b82f6;   /* Lectura 13 - Córdoba */
+    --c1-soft: #1e3a8a;
+    --c2: #10b981;   /* Lectura 14 - Jorge Fernández */
+    --c2-soft: #064e3b;
+    --c3: #f59e0b;   /* Villavicencio - Oral */
+    --c3-soft: #78350f;
+    --c0: #a855f7;   /* Centro */
+    --c0-soft: #581c87;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: radial-gradient(ellipse at top, var(--bg-2) 0%, var(--bg-1) 70%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding: 24px 16px 32px 16px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  header h1 {
+    font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+    background: linear-gradient(90deg, var(--c0), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+  header p {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 14px 0 24px 0;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: var(--bg-2);
+    color: var(--text);
+    border: 1px solid #334155;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+  }
+  .btn:hover {
+    background: #334155;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .mindmap {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .center-node {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+  }
+  .center-node .node-title {
+    background: linear-gradient(135deg, var(--c0), var(--c0-soft));
+    padding: 22px 38px;
+    border-radius: 60px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(168,85,247,0.4);
+    text-align: center;
+    border: 2px solid rgba(255,255,255,0.15);
+  }
+
+  .branches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  .branch {
+    background: rgba(30, 41, 59, 0.6);
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid #334155;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  }
+  .branch.b1 { border-top: 4px solid var(--c1); }
+  .branch.b2 { border-top: 4px solid var(--c2); }
+  .branch.b3 { border-top: 4px solid var(--c3); }
+
+  .branch > .node-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 12px 18px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s ease;
+  }
+  .branch.b1 > .node-title { background: linear-gradient(135deg, var(--c1), var(--c1-soft)); }
+  .branch.b2 > .node-title { background: linear-gradient(135deg, var(--c2), var(--c2-soft)); }
+  .branch.b3 > .node-title { background: linear-gradient(135deg, var(--c3), var(--c3-soft)); }
+
+  .branch .source {
+    font-size: 0.7rem;
+    opacity: 0.85;
+    font-weight: 400;
+    display: block;
+    margin-top: 3px;
+  }
+
+  ul.tree {
+    list-style: none;
+    padding-left: 0;
+  }
+  ul.tree ul {
+    list-style: none;
+    padding-left: 18px;
+    border-left: 2px dashed #475569;
+    margin-left: 10px;
+    margin-top: 6px;
+  }
+
+  li.node {
+    margin: 6px 0;
+  }
+  .node-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 7px 10px;
+    background: rgba(15, 23, 42, 0.5);
+    border-radius: 8px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.15s ease;
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+  .node-row:hover {
+    background: rgba(15, 23, 42, 0.85);
+    border-left-color: var(--accent);
+    transform: translateX(2px);
+  }
+  .node-row .toggle {
+    color: var(--accent);
+    font-weight: 700;
+    min-width: 14px;
+    text-align: center;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+  }
+  .node-row.open .toggle { transform: rotate(90deg); }
+  .node-row.leaf .toggle { visibility: hidden; }
+
+  .label { flex: 1; }
+  .label strong {
+    color: #fff;
+  }
+
+  .b1 ul.tree ul { border-left-color: var(--c1); }
+  .b2 ul.tree ul { border-left-color: var(--c2); }
+  .b3 ul.tree ul { border-left-color: var(--c3); }
+
+  li > ul { display: none; }
+  li.open > ul { display: block; }
+
+  .detail {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-style: italic;
+    padding: 4px 0 4px 16px;
+  }
+
+  /* Bibliografía al final del contenido */
+  .bibliografia {
+    max-width: 1400px;
+    margin: 32px auto 0 auto;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--text-dim);
+    transition: all 0.3s ease;
+  }
+  .bibliografia h3 {
+    color: var(--accent);
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .bibliografia ol {
+    padding-left: 18px;
+  }
+  .bibliografia li {
+    margin-bottom: 6px;
+    text-indent: -16px;
+    padding-left: 16px;
+  }
+  .bibliografia.collapsed {
+    max-height: 38px;
+    overflow: hidden;
+  }
+  .bibliografia .collapse-btn {
+    background: none;
+    border: none;
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0;
+  }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    font-size: 0.78rem;
+  }
+  .legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-dim);
+  }
+  .legend .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+  }
+
+  @media (max-width: 600px) {
+    .branches { grid-template-columns: 1fr; }
+    .bibliografia { width: calc(100vw - 32px); max-height: 160px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Comunicación científica y su relación en el proceso educativo</h1>
+  <p>Mapa mental interactivo — Síntesis de tres documentos académicos</p>
+</header>
+
+<div class="legend">
+  <span><i class="dot" style="background:var(--c1)"></i> Córdoba González (2010)</span>
+  <span><i class="dot" style="background:var(--c2)"></i> Jorge Fernández (2007)</span>
+  <span><i class="dot" style="background:var(--c3)"></i> Villavicencio (2018)</span>
+</div>
+
+<div class="controls">
+  <button class="btn" onclick="expandAll()">Expandir todo</button>
+  <button class="btn" onclick="collapseAll()">Colapsar todo</button>
+</div>
+
+<div class="mindmap">
+
+  <div class="center-node">
+    <div class="node-title">Comunicación científica y su relación<br>en el proceso educativo</div>
+  </div>
+
+  <div class="branches">
+
+    <!-- BRANCH 1: Córdoba González -->
+    <div class="branch b1">
+      <div class="node-title">
+        La Comunicación Científica
+        <span class="source">Córdoba González (2010)</span>
+      </div>
+      <ul class="tree">
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Definición</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Envío en doble vía del conocimiento generado por la investigación</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Estudio de cómo los investigadores usan y difunden información por canales formales e informales (Borgman)</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Se sitúa en el corazón de la ciencia: tan vital como la propia investigación (Meadows, 1999)</span></div></li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Elementos clave del proceso</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>1. Vehículo:</strong> canales formales / informales (eventos, web, publicaciones, "colegios invisibles")</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>2. Naturaleza de la información:</strong> pre-prints, arbitrada o no, científica o divulgativa</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>3. Público meta:</strong> científicos, tecnólogos o público general</span></div></li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Culturas epistémicas (Cronin)</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Química:</strong> no aceptan pre-prints, son muy estrictos</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Física:</strong> pioneros en self-archive, repositorios y coautoría</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Lingüística:</strong> prefieren artículos de revistas</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Historia y Humanidades:</strong> prefieren monografías, autores solos, sin hiperautoría</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Computación:</strong> publican conferencias arbitradas</span></div></li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>La revista científica como vehículo por excelencia</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Certifica</strong> la calidad de lo que comunica (arbitraje por pares)</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Registra</strong> el conocimiento y protege legalmente al autor</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Archiva</strong> la información asegurando su estabilidad</span></div></li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Estudios métricos</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Bibliometría, informetría, cienciometría</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Webometría, netometría, cibermetría</span></div></li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Nuevo paradigma: Acceso Abierto</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Iniciativa Open Archives (2001) y Movimiento Open Access</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Organizaciones: SPARC, DSpace (MIT), E-LIS, PLoS</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Estudios (Eysenback, 2006): artículos en acceso abierto son más citados</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">LATINDEX: red iberoamericana de revistas científicas</span></div></li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Premisa central</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">"La ciencia que no se ve, no existe"</span></div></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <!-- BRANCH 2: Jorge Fernández -->
+    <div class="branch b2">
+      <div class="node-title">
+        Comunicación Científica (Manual)
+        <span class="source">Jorge Fernández (2007)</span>
+      </div>
+      <ul class="tree">
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>La Comunicación (Cap. I)</strong></span></div>
+          <ul>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">Definición: del latín <em>comunicare</em> = "compartir o hacer común"</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Es un proceso de interrelación humana</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Vía para la interrelación social</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Condicionada por las relaciones sociales</span></div></li>
+              </ul>
+            </li>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">Elementos del proceso</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Emisor:</strong> quien proporciona la información</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Codificación:</strong> preparación del mensaje</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Canal:</strong> medio por el que fluye (voz, carta, diapositiva...)</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Mensaje:</strong> contenido transmitido</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Decodificación:</strong> interpretación del mensaje</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Receptor:</strong> destinatario</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Retroalimentación:</strong> respuesta del receptor</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Ruidos:</strong> interferencias en cualquier componente</span></div></li>
+              </ul>
+            </li>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">Componentes</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Informativo: contenido nuevo y desconocido</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Perceptivo: características físicas, ideas, emociones</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Interactivo: organización de la actividad comunicativa</span></div></li>
+              </ul>
+            </li>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">Funciones</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Informativa: recepción y transmisión</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Afectiva: emociones y sentimientos</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Reguladora: control de la conducta</span></div></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>La Comunicación Científica (Cap. II)</strong></span></div>
+          <ul>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">Participantes</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Emisores/autores: generan los conocimientos</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Editores: codificadores del mensaje</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Trabajos científicos: mensajes (estilo, estructura, contenido)</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Publicaciones periódicas: medio</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Instituciones de información: decodificadores</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Usuarios: destinatarios finales</span></div></li>
+              </ul>
+            </li>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">Ruidos específicos</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Cronológico: envejecimiento de la información</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Cronológico formal: tiempo entre creación y publicación</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Del sistema: tiempo entre publicación y conocimiento por interesados</span></div></li>
+              </ul>
+            </li>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">Historia de la escritura</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Pictográfica → Ideográfica → Jeroglífica → Cuneiforme</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Fenicios: inventores del alfabeto (~895 a.C.)</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Gutenberg (1455): imprenta de tipos móviles</span></div></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>El Estilo Científico (Cap. III)</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Exactitud, profundidad, relaciones causa-efecto</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Uso de términos (palabras internacionales, significado primario)</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Composición lógica, precisa, coherente</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Lenguaje neutral, sin emocionalidad, no rebuscado</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Estilo impersonal (uso de la voz pasiva refleja con "se")</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Párrafos breves, oraciones ≤ 30 palabras</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Fundamentación con citas y referencias bibliográficas</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Cuidado con: acentuación, concordancia, mayúsculas, gerundios y puntuación</span></div></li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Proyecto e Informe (Cap. IV)</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Título, clasificación, resumen (≤200 palabras)</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Investigador principal, instituciones, equipo</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Objetivos específicos, justificación, impacto</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Antecedentes, planeamiento detallado, recursos</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Análisis económico y financiero</span></div></li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Formas de comunicación (Cap. V)</strong></span></div>
+          <ul>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">Tipos de publicaciones</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Editoriales (opiniones del director)</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Trabajos originales (resultados originales)</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Notas experimentales / Comunicación breve</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Notas clínicas (casos)</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Artículos de revisión (estado del arte)</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Cartas al editor</span></div></li>
+              </ul>
+            </li>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">Estructura del artículo científico</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Preliminares:</strong> Presentación, Resumen, Palabras clave</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Cuerpo (IMRyD):</strong> Introducción, Material y Método, Resultados, Discusión</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Finales:</strong> Agradecimientos, Referencias, Anexos</span></div></li>
+              </ul>
+            </li>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">El cartel (póster)</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Resumen gráfico de la investigación</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Combina comunicación escrita y oral</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Estructura: Título, autores, IMRyD breve, conclusiones</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Legible a 1 m; título 3 cm, texto 0.5–0.75 cm</span></div></li>
+              </ul>
+            </li>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">Modalidades grupales</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Mesa redonda:</strong> 3–4 expertos con puntos divergentes</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Panel:</strong> 4–6 personas dialogan sobre el tema</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Simposio:</strong> 3–6 expertos exponen aspectos sucesivos</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>Oponencia:</strong> evaluación crítica del trabajo defendido</span></div></li>
+              </ul>
+            </li>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">Presentaciones electrónicas</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Diapositivas: reafirmación, ampliación o complementación</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">"Regla del 7": máx. 7 líneas y 7 palabras por línea</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Una idea por diapositiva; fuente ≥ 24 pt</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Capacidad de retención: 75 % con multimedia vs. 20 % sin medios</span></div></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+    <!-- BRANCH 3: Villavicencio -->
+    <div class="branch b3">
+      <div class="node-title">
+        Comunicación Oral Académica
+        <span class="source">Villavicencio (2018)</span>
+      </div>
+      <ul class="tree">
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Definición</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Presentación clara y estructurada de ideas sobre un tema, para informar y/o convencer a un público</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Tradición oral griega: oradores en asambleas, debates públicos</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Aristóteles: personalidad del orador, perspectiva del oyente, contenido</span></div></li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>La lengua oral formal</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Ámbitos: académico, político, judicial, empresarial, mediático, religioso</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Planificación del contenido y valor del contexto</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Importancia de la prosodia y sintaxis particular</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Componente argumentativo + didáctico (Müller, 2014)</span></div></li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Estructura de la exposición</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>1) Introducción:</strong> contextualización, objetivos, preguntas guía</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>2) Desarrollo:</strong> fuentes, argumentos, análisis de datos</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label"><strong>3) Conclusión:</strong> recorrido por los puntos, cumplimiento de objetivos</span></div></li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Proceso de preparación</strong></span></div>
+          <ul>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">A) Actividades preliminares</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Delimitar el tema (contexto, alcance, objetivos)</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Analizar la audiencia</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Seleccionar y organizar materiales</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Practicar con medios audiovisuales</span></div></li>
+              </ul>
+            </li>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">B) Durante la presentación</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Conectar, involucrar y motivar a los asistentes</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Captar la atención y mantener contacto visual</span></div></li>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Enumerar puntos, formular preguntas, citar ejemplos</span></div></li>
+              </ul>
+            </li>
+            <li class="node">
+              <div class="node-row"><span class="toggle">▶</span><span class="label">C) Finalizar</span></div>
+              <ul>
+                <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Emitir ideas de reflexión y agradecer a los asistentes</span></div></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Recomendaciones generales</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Demostrar dominio del tema (no leer ni memorizar)</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Gestos: comunicación visual + auditiva</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Contacto visual con toda la audiencia (forma de abanico)</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Familiarizarse con el ambiente físico</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Manejo del silencio como elemento comunicativo</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Voz: pronunciación clara, entonación modulada, ritmo adecuado</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Lenguaje corporal natural, sin gesticulación excesiva</span></div></li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Diseño en PowerPoint</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Imagen institucional contextual</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Contraste fondo/texto que asegure legibilidad</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Enunciados cortos y precisos (sin sobrecarga)</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Mostrar solo lo referido en cada momento</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Usar figuras y esquemas para sintetizar</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">No es un texto autónomo: depende del expositor</span></div></li>
+          </ul>
+        </li>
+        <li class="node">
+          <div class="node-row"><span class="toggle">▶</span><span class="label"><strong>Formato Pecha Kucha</strong></span></div>
+          <ul>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Origen: Tokio 2003 (Astrid Klein y Mark Dytham)</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Estructura: 20 diapositivas × 20 segundos = 6:40 min</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Premisa: "Ilumina a tu audiencia en poco tiempo"</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Promueve concisión, creatividad y narrativa coherente</span></div></li>
+            <li class="node"><div class="node-row leaf"><span class="toggle">▶</span><span class="label">Imágenes visualmente potentes para impacto memorable</span></div></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- BIBLIOGRAFÍA APA -->
+<aside class="bibliografia" id="biblio">
+  <h3 onclick="toggleBiblio()">
+    Bibliografía (APA, 7ª ed.)
+    <button class="collapse-btn" id="biblio-btn">▼</button>
+  </h3>
+  <ol>
+    <li>Córdoba González, S. (2010). La comunicación científica. <em>Revista de la Facultad de Ciencias Médicas</em>, julio-diciembre, 56-61.</li>
+    <li>Jorge Fernández, F. M. (2007). <em>Comunicación científica</em>. Editorial Universitaria, Ministerio de Educación Superior. ISBN 978-959-16-0608-2.</li>
+    <li>Villavicencio, M. (2018). La comunicación oral académica. En <em>Comunicación académica: prácticas de lectura y escritura en el aula</em> (pp. 11-22). Universidad de Cuenca, Cátedra UNESCO para la Lectura y la Escritura.</li>
+  </ol>
+</aside>
+
+<footer style="max-width:1400px;margin:20px auto 0;text-align:center;font-size:0.78rem;color:var(--text-dim);border-top:1px solid #334155;padding-top:16px;">
+  &copy; 2026 Luis Miguel Guerrero. Reservados todos los derechos.
+</footer>
+
+<script>
+  // Toggle individual nodes
+  document.querySelectorAll('.node-row').forEach(row => {
+    row.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (this.classList.contains('leaf')) return;
+      const li = this.parentElement;
+      li.classList.toggle('open');
+      this.classList.toggle('open');
+    });
+  });
+
+  function expandAll() {
+    document.querySelectorAll('li.node').forEach(li => {
+      if (li.querySelector(':scope > ul')) {
+        li.classList.add('open');
+        const row = li.querySelector(':scope > .node-row');
+        if (row) row.classList.add('open');
+      }
+    });
+  }
+
+  function collapseAll() {
+    document.querySelectorAll('li.node').forEach(li => {
+      li.classList.remove('open');
+      const row = li.querySelector(':scope > .node-row');
+      if (row) row.classList.remove('open');
+    });
+  }
+
+  function toggleBiblio() {
+    const b = document.getElementById('biblio');
+    const btn = document.getElementById('biblio-btn');
+    b.classList.toggle('collapsed');
+    btn.textContent = b.classList.contains('collapsed') ? '▲' : '▼';
+  }
+
+  // Mark leaf nodes (no children)
+  document.querySelectorAll('li.node').forEach(li => {
+    if (!li.querySelector(':scope > ul')) {
+      const row = li.querySelector(':scope > .node-row');
+      if (row) row.classList.add('leaf');
+    }
+  });
+</script>
+
+</body>
+</html>
